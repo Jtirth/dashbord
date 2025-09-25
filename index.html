@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Color Craze — Parent Dashboard (Mobile)</title>
+  <style>
+    :root{
+      --bg:#f7fbff; --card:#ffffff; --muted:#6b7280; --accent:#6c63ff; --accent-2:#ff7ab6;
+      --success:#10b981; --danger:#ef4444; --glass: rgba(255,255,255,0.6);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; background:linear-gradient(180deg,#f0f6ff 0%, #ffffff 100%); color:#0f172a}
+    .phone{max-width:420px;margin:18px auto;padding:14px}
+    .header{display:flex;align-items:center;justify-content:space-between}
+    .logo{display:flex;align-items:center;gap:10px}
+    .logo .dot{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .title{font-weight:700}
+    .card{background:var(--card);border-radius:14px;padding:14px;margin-top:14px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+    .stats{display:flex;gap:10px}
+    .stat{flex:1;padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(108,99,255,0.06), rgba(255,122,182,0.02));}
+    .stat h4{margin:0;font-size:13px;color:var(--muted)}
+    .stat p{margin:6px 0 0;font-weight:700;font-size:16px}
+    .chart-wrap{margin-top:12px}
+    .recent{display:flex;gap:8px;margin-top:12px;overflow:auto}
+    .game{min-width:88px;padding:10px;border-radius:10px;text-align:center;background:linear-gradient(180deg,#fff,#fbfbff);box-shadow:0 4px 12px rgba(15,23,42,0.04)}
+    .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;width:420px;max-width:94%;display:flex;justify-content:space-between;padding:10px;background:transparent}
+    .nav button{background:var(--card);border:none;padding:10px 12px;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+    .controls{display:flex;flex-direction:column;gap:10px}
+    label{font-size:13px;color:var(--muted)}
+    .row{display:flex;gap:10px;align-items:center}
+    input[type=range]{width:100%}
+    .big-btn{display:block;width:100%;padding:12px;border-radius:12px;border:none;font-weight:700}
+    .pause{background:var(--danger);color:white}
+    .set{background:var(--accent);color:white}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#f1f5f9;color:#0f172a;font-weight:600}
+    .muted{color:var(--muted);font-size:13px}
+    .chart-legend{display:flex;gap:8px;margin-top:8px}
+    .small{font-size:12px;color:var(--muted)}
+    /* responsive-ish mobile fit */
+    @media (max-width:420px){.phone{padding:12px}}
+    /* PIN modal */
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.4);visibility:hidden;opacity:0;transition:all .18s}
+    .modal.show{visibility:visible;opacity:1}
+    .modal .box{background:var(--card);padding:16px;border-radius:12px;width:92%;max-width:360px}
+    .linklike{color:var(--accent);text-decoration:underline;cursor:pointer}
+    .chip{display:inline-block;padding:8px;border-radius:8px;background:#fff;font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="header">
+      <div class="logo">
+        <div class="dot">CC</div>
+        <div>
+          <div class="title">Color Craze</div>
+          <div class="muted small">Parent Dashboard</div>
+        </div>
+      </div>
+      <div>
+        <div class="chip" id="parentName">Mom</div>
+      </div>
+    </div>
+
+    <div class="card" id="overview">
+      <div class="stats">
+        <div class="stat">
+          <h4>Today's Playtime</h4>
+          <p id="todayTime">1h 20m</p>
+        </div>
+        <div class="stat">
+          <h4>Top Game</h4>
+          <p id="topGame">Color Match</p>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="weeklyChart" width="360" height="120" style="width:100%;height:120px"></canvas>
+        <div class="chart-legend">
+          <div class="muted small">Weekly playtime (mins)</div>
+        </div>
+      </div>
+
+      <div class="recent">
+        <div class="game">
+          <div style="font-weight:800">🎨</div>
+          <div class="small">Paint</div>
+          <div class="muted small">25m</div>
+        </div>
+        <div class="game">
+          <div style="font-weight:800">🧩</div>
+          <div class="small">Puzzle</div>
+          <div class="muted small">15m</div>
+        </div>
+        <div class="game">
+          <div style="font-weight:800">🔵</div>
+          <div class="small">Match</div>
+          <div class="muted small">40m</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h4 style="margin:0">Screen Time Controls</h4>
+          <div class="muted small">Manage daily limit & bedtime</div>
+        </div>
+        <div class="pill" id="lockedState">PIN: Set</div>
+      </div>
+
+      <div class="controls">
+        <div>
+          <label>Daily Limit: <span id="limitLabel">90</span> minutes</label>
+          <div class="row"><input id="limitRange" type="range" min="15" max="300" step="5" value="90"></div>
+        </div>
+
+        <div>
+          <label>Bedtime Lock</label>
+          <div class="row"><input id="bedtime" type="time" value="20:30"><div class="muted small" style="margin-left:auto">Enable: <input id="bedToggle" type="checkbox" checked></div></div>
+        </div>
+
+        <div class="row"><button class="big-btn pause" id="pauseBtn">Pause Playtime Now</button></div>
+        <div class="row"><button class="big-btn set" id="setPIN">Set/Change PIN</button></div>
+      </div>
+    </div>
+
+    <div class="card" id="settingsCard">
+      <h4 style="margin:0">Child Profile & Personalization</h4>
+      <div class="muted small">Make adjustments to keep the experience safe and fun.</div>
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+        <input id="childName" placeholder="Child name" style="flex:1;padding:10px;border-radius:10px;border:1px solid #e6e9ef">
+        <select id="childAge" style="padding:10px;border-radius:10px;border:1px solid #e6e9ef">
+          <option value="3">3y</option>
+          <option value="4">4y</option>
+          <option value="5">5y</option>
+          <option value="6">6y</option>
+          <option value="7">7y</option>
+        </select>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="big-btn" id="saveProfile">Save Profile</button>
+        <button class="big-btn" id="resetData" style="background:#f3f4f6">Reset</button>
+      </div>
+    </div>
+
+    <div style="height:80px"></div>
+  </div>
+
+  <div class="nav">
+    <button id="navDash">🏠 Dashboard</button>
+    <button id="navGames">🎮 Games</button>
+    <button id="navTime">⏱️ Time</button>
+    <button id="navSettings">⚙️</button>
+  </div>
+
+  <!-- PIN modal -->
+  <div class="modal" id="pinModal">
+    <div class="box">
+      <h3 id="pinModalTitle">Set Parent PIN</h3>
+      <div class="muted small">A PIN prevents kids from accessing parent controls in the web app.</div>
+      <div style="margin-top:12px">
+        <input id="pinInput" placeholder="4-digit PIN" maxlength="6" style="width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="big-btn set" id="savePinBtn">Save PIN</button>
+        <button class="big-btn" id="cancelPin">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple demo data + tiny chart drawer
+    const sampleWeek = [20,25,30,40,15,10,35]; // minutes per day
+    const ctx = document.getElementById('weeklyChart');
+    const c = ctx.getContext('2d');
+
+    function drawChart(data){
+      const w = ctx.width = ctx.clientWidth * devicePixelRatio;
+      const h = ctx.height = 120 * devicePixelRatio;
+      c.clearRect(0,0,w,h);
+      const pad = 18 * devicePixelRatio;
+      const max = Math.max(...data, 60);
+      const barW = (w - pad*2) / data.length * 0.7;
+      data.forEach((v,i)=>{
+        const x = pad + i * ((w - pad*2)/data.length) + ((w - pad*2)/data.length - barW)/2;
+        const barH = (v/max) * (h - pad*2);
+        const y = h - pad - barH;
+        // gradient
+        const grad = c.createLinearGradient(0,y,0,y+barH);
+        grad.addColorStop(0,'#6c63ff');
+        grad.addColorStop(1,'#ff7ab6');
+        c.fillStyle = grad;
+        c.fillRect(x,y,barW,barH);
+        // label
+        c.fillStyle = '#94a3b8';
+        c.font = `${10 * devicePixelRatio}px sans-serif`;
+        c.fillText(String(v), x, y - 8);
+      });
+    }
+
+    drawChart(sampleWeek);
+
+    // populate top stats
+    function minsToLabel(m){
+      if(m<60) return m+ 'm';
+      const hh = Math.floor(m/60); const mm = m%60;
+      return hh+'h '+(mm?mm+'m':'');
+    }
+    document.getElementById('todayTime').textContent = minsToLabel(sampleWeek.reduce((a,b)=>a+b,0));
+    document.getElementById('topGame').textContent = 'Color Match';
+
+    // controls
+    const limitRange = document.getElementById('limitRange');
+    const limitLabel = document.getElementById('limitLabel');
+    limitRange.addEventListener('input', e=>{limitLabel.textContent = e.target.value});
+
+    document.getElementById('pauseBtn').addEventListener('click', ()=>{
+      alert('Playtime paused — children's devices will be locked (demo).');
+    });
+
+    // PIN modal
+    const pinModal = document.getElementById('pinModal');
+    const setPIN = document.getElementById('setPIN');
+    const savePinBtn = document.getElementById('savePinBtn');
+    const cancelPin = document.getElementById('cancelPin');
+    const pinInput = document.getElementById('pinInput');
+    const lockedState = document.getElementById('lockedState');
+
+    function openPin(mode='set'){
+      pinModal.classList.add('show');
+      document.getElementById('pinModalTitle').textContent = mode==='set' ? 'Set Parent PIN' : 'Enter PIN to change';
+      pinInput.value = '';
+      pinInput.focus();
+    }
+    function closePin(){pinModal.classList.remove('show')}
+
+    setPIN.addEventListener('click', ()=> openPin('set'));
+    cancelPin.addEventListener('click', closePin);
+
+    savePinBtn.addEventListener('click', ()=>{
+      const pin = pinInput.value.trim();
+      if(pin.length < 4){alert('Please enter 4 or more digits.'); return}
+      localStorage.setItem('cc_parent_pin', pin);
+      lockedState.textContent = 'PIN: Set';
+      closePin();
+      alert('PIN saved — kids cannot access parent controls now. (demo)');
+    });
+
+    // save profile
+    document.getElementById('saveProfile').addEventListener('click', ()=>{
+      const name = document.getElementById('childName').value || 'No name';
+      const age = document.getElementById('childAge').value;
+      localStorage.setItem('cc_child_name', name);
+      localStorage.setItem('cc_child_age', age);
+      document.getElementById('parentName').textContent = 'Parent';
+      alert('Profile saved');
+    });
+
+    // reset
+    document.getElementById('resetData').addEventListener('click', ()=>{
+      if(!confirm('Reset all demo data?')) return;
+      localStorage.clear(); location.reload();
+    });
+
+    // nav buttons (demo stubs)
+    document.getElementById('navGames').addEventListener('click', ()=> alert('Open Games Activity (demo)'));
+    document.getElementById('navTime').addEventListener('click', ()=> alert('Open Screen Time controls (demo)'));
+    document.getElementById('navSettings').addEventListener('click', ()=> alert('Open Settings (demo)'));
+
+    // small accessibility: persist limit
+    limitRange.addEventListener('change', ()=> localStorage.setItem('cc_limit', limitRange.value));
+    const savedLimit = localStorage.getItem('cc_limit'); if(savedLimit) {limitRange.value = savedLimit; limitLabel.textContent = savedLimit}
+
+    // On initial load, show whether PIN exists
+    if(localStorage.getItem('cc_parent_pin')) lockedState.textContent = 'PIN: Set'; else lockedState.textContent = 'PIN: Not set';
+
+    // NOTE: This is a demo static UI. In a real app, connect with secure backend and authentication, and ensure
+    // the parent dashboard endpoint is separate from child endpoints so kids cannot access controls.
+  </script>
+</body>
+</html>
